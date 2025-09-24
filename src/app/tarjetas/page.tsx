@@ -107,7 +107,9 @@ export default function Tarjetas() {
   };
 
   const cardsRoutes = [
-    { name: 'Tarjetas', href: '/tarjetas' },
+    { name: 'Tarjetas de Lealtad', href: '/tarjetas' },
+  { name: 'Tarjetas de Flota', href: '/tarjetas_flota' },
+
     { name: 'Tipos de tarjetas', href: '/tipo_de_tarjetas' },
     { name: 'Tarjetas desactivadas', href: '/tarjetas/desactivadas' },
   ];
@@ -128,7 +130,7 @@ export default function Tarjetas() {
               bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent
               transition-all duration-300 text-center"
             >
-              Gestión de Tarjetas
+              Gestión de Tarjetas de Lealtad
             </h1>
 
             <nav className="flex justify-center space-x-4">
@@ -154,7 +156,7 @@ export default function Tarjetas() {
           <div className="flex justify-between mb-4">
             <Link href="/tarjetas/crear">
               <button className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-all duration-300">
-                Agregar Tarjeta
+                Agregar Tarjeta de Lealtad
               </button>
             </Link>
           </div>
@@ -175,10 +177,8 @@ export default function Tarjetas() {
                 <th className="px-6 py-3 text-left text-gray-800 font-semibold">ID</th>
                 <th className="px-6 py-3 text-left text-gray-800 font-semibold">Número</th>
                 <th className="px-3 py-3 text-left text-gray-800 font-semibold">Cliente</th>
-                <th className="px-3 py-3 text-left text-gray-800 font-semibold">Vehículo</th>
+                {/* <th className="px-3 py-3 text-left text-gray-800 font-semibold">Vehículo</th> */}
                 <th className="px-3 py-3 text-left text-gray-800 font-semibold">Tipo</th>
-                <th className="px-3 py-3 text-left text-gray-800 font-semibold">Canal</th>
-                <th className="px-3 py-3 text-left text-gray-800 font-semibold">Subcanal</th>
                 <th className="px-3 py-3 text-left text-gray-800 font-semibold">Creado</th>
                 <th className="px-3 py-3 text-left text-gray-800 font-semibold">Acciones</th>
               </tr>
@@ -190,12 +190,18 @@ export default function Tarjetas() {
                     <td className="px-4 py-2">{(currentPage - 1) * itemsPerPage + index + 1}</td>
                     <td className="px-6 py-3">{tarjeta.numero_tarjeta}</td>
                     <td className="px-6 py-3">{tarjeta.cliente_nombre || '-'}</td>
-                    <td className="px-6 py-3">{tarjeta.vehiculo_nombre || '-'}</td>
+                    {/* <td className="px-6 py-3">{tarjeta.vehiculo_nombre || '-'}</td> */}
                     <td className="px-6 py-3">{tarjeta.tipo_tarjeta_nombre || '-'}</td>
-                    <td className="px-3 py-3">{tarjeta.canal || '-'}</td>
-                    <td className="px-3 py-3">{tarjeta.subcanal_nombre || '-'}</td>
+
                     <td className="px-3 py-3">{formatDate(tarjeta.created_at)}</td>
                     <td className="px-3 py-3 space-x-2 flex">
+
+                        <Link href={`/tarjetas/ver/${tarjeta.id}`}>
+                        <button className="bg-green-500 text-white px-3 py-1 rounded-lg hover:bg-yellow-600 transition-all duration-300">
+                          Ver
+                        </button>
+
+                      </Link>
                       <Link href={`/tarjetas/editar/${tarjeta.id}`}>
                         <button className="bg-yellow-500 text-white px-3 py-1 rounded-lg hover:bg-yellow-600 transition-all duration-300">
                           Editar

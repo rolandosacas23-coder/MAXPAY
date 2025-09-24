@@ -54,7 +54,7 @@ export default function LoginPage() {
               id="nombre"
               value={nombre}
               onChange={(e) => setNombre(e.target.value)}
-              className="mt-2 w-full p-3 border border-gray-300 rounded-md text-center"
+               className="mt-2 w-full p-3 border border-gray-300 rounded-md text-center text-black"
               required
             />
           </div>
@@ -67,7 +67,7 @@ export default function LoginPage() {
               id="contraseña"
               value={contraseña}
               onChange={(e) => setContraseña(e.target.value)}
-              className="mt-2 w-full p-3 border border-gray-300 rounded-md text-center"
+               className="mt-2 w-full p-3 border border-gray-300 rounded-md text-center text-black"
               required
             />
           </div>

@@ -195,11 +195,20 @@ export default function MonederoFlota() {
                       </td>
                       <td className="px-4 py-2">{monedero.tarjeta_numero || 'N/A'}</td>
                       <td className="px-4 py-2 flex space-x-2">
+                        
+                          <Link href={`/monedero_flota/ver/${monedero.id}`}>
+                          <button className="bg-green-500 text-white px-3 py-1 rounded-md hover:bg-yellow-600 transition-colors duration-200">
+                            Ver
+                          </button>
+                        </Link>
+                        
                         <Link href={`/monedero_flota/editar/${monedero.id}`}>
                           <button className="bg-yellow-500 text-white px-3 py-1 rounded-md hover:bg-yellow-600 transition-colors duration-200">
                             Editar
                           </button>
                         </Link>
+                       
+
                         <button
                           onClick={() => {
                             // Aquí iría la lógica de eliminación

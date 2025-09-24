@@ -5,25 +5,18 @@ import { useRouter } from 'next/navigation';
 import Navbar from '@/app/components/Navbar';
 import CustomAlert from '@/app/components/CustomAlert';
 
-interface VehiculoFormData {
-  modelo: string;
-  placa: string;
-  marca: string;
-  vin: string;
-  codigo_vehiculo: string;
-  cilindraje: string;
-  chasis: string;
-  tipo_combustible: string;
-  transmision: string;
-  capacidad_carga: string;
-  color: string;
-  caballo_potencia: string;
-  potencia_motor: string;
-  numero_motor: string;
-  numero_asientos: string;
-  numero_puertas: string;
-  odometro: string;
-}
+
+type Canal = {
+  id: number;
+  canal: string;
+  
+};
+
+type Subcanal = {
+  id: number;
+  subcanal: string;
+  canal_id: number;
+};
 
 interface TipoCombustible {
   id: number;
@@ -46,16 +39,21 @@ export default function CrearVehiculo() {
     color: '',
     caballo_potencia: '',
     potencia_motor: '',
+    rendimiento: '',
     numero_motor: '',
     numero_asientos: '',
     numero_puertas: '',
     odometro: '',
+    anio_vehiculo: '',
+    canal_id: '',
   });
   const [tiposCombustible, setTiposCombustible] = useState<TipoCombustible[]>([]);
   const [loading, setLoading] = useState(true);
   const [alert, setAlert] = useState<{ message: string; type: 'success' | 'error' } | null>(null);
   const [activeTab, setActiveTab] = useState('tab1');
-
+ const [canales, setCanales] = useState<Canal[]>([]);
+   const [error, setError] = useState<string | null>(null);
+  // const [subcanales, setSubcanales] = useState<Subcanal[]>([]);
   const fetchTipoCombustibles = useCallback(async () => {
     try {
       setLoading(true);
@@ -93,6 +91,43 @@ export default function CrearVehiculo() {
     }));
   };
 
+    const fetchCanales = useCallback(async () => {
+    try {
+      const response = await fetch('/api/canales');
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || `Error HTTP: ${response.status}`);
+      }
+      const data = await response.json();
+      setCanales(Array.isArray(data) ? data : []);
+    } catch (err: unknown) {
+      const errorMessage = err instanceof Error ? err.message : String(err);
+      console.error('Error fetching canales:', err);
+      setError(`Error al cargar los canales: ${errorMessage}`);
+    }
+  }, []);
+
+  // const fetchSubcanales = useCallback(async (canalId: number) => {
+  //   if (canalId === 0) {
+  //     setSubcanales([]);
+  //     return;
+  //   }
+  //   try {
+  //     const response = await fetch(`/api/subcanales?canal_id=${canalId}`);
+  //     if (!response.ok) {
+  //       const errorData = await response.json();
+  //       throw new Error(errorData.message || `Error HTTP: ${response.status}`);
+  //     }
+  //     const data = await response.json();
+  //     setSubcanales(Array.isArray(data) ? data : []);
+  //   } catch (err: unknown) {
+  //     const errorMessage = err instanceof Error ? err.message : String(err);
+  //     console.error('Error fetching subcanales:', err);
+  //     setSubcanales([]);
+  //     setError(`Error al cargar los subcanales: ${errorMessage}`);
+  //   }
+  // }, []);
+
   const handleSubmitCrear = async (e: React.FormEvent) => {
     e.preventDefault();
     if (formData.tipo_combustible === '0') {
@@ -107,10 +142,12 @@ export default function CrearVehiculo() {
           'capacidad_carga',
           'caballo_potencia',
           'potencia_motor',
+          'rendimiento',
           'numero_asientos',
           'numero_puertas',
           'tipo_combustible',
           'odometro',
+          'canal_id',
         ].includes(key)
       ) {
         data.append(key, parseFloat(value).toString());
@@ -143,6 +180,13 @@ export default function CrearVehiculo() {
     }
     setAlert(null);
   };
+    useEffect(() => {
+      Promise.all([  fetchCanales()]).catch((err: unknown) => {
+        const errorMessage = err instanceof Error ? err.message : String(err);
+        console.error('Error in initial fetch:', err);
+        setError(`Error al cargar los datos iniciales: ${errorMessage}`);
+      });
+    }, [ fetchCanales]);
 
   // Validar si todos los campos están llenos
   const isFormComplete = () => {
@@ -160,10 +204,13 @@ export default function CrearVehiculo() {
       formData.color.trim() !== '' &&
       formData.caballo_potencia.trim() !== '' &&
       formData.potencia_motor.trim() !== '' &&
+      formData.rendimiento.trim() !== '' &&
       formData.numero_motor.trim() !== '' &&
       formData.numero_asientos.trim() !== '' &&
       formData.numero_puertas.trim() !== '' &&
-      formData.odometro.trim() !== ''
+      formData.odometro.trim() !== ''  && 
+    formData.anio_vehiculo.trim() !== '' &&
+      formData.canal_id.trim() !== ''
     );
   };
 
@@ -283,6 +330,20 @@ export default function CrearVehiculo() {
                     name="codigo_vehiculo"
                     placeholder="Ejemplo: CAR-001"
                     value={formData.codigo_vehiculo}
+                    onChange={handleInputChange}
+                    className="w-full px-5 py-3 border border-gray-300 rounded text-center text-black text-sm sm:text-base"
+                    required
+                  />
+                </div>
+                  <div >
+                  <label htmlFor="codigo_vehiculo" className="block text-center text-sm sm:text-base font-bold text-black">
+                    Año del Vehículo
+                  </label>
+                  <input
+                    type="text"
+                    name="anio_vehiculo"
+                    placeholder="Ejemplo: 2025"
+                    value={formData.anio_vehiculo}
                     onChange={handleInputChange}
                     className="w-full px-5 py-3 border border-gray-300 rounded text-center text-black text-sm sm:text-base"
                     required
@@ -424,6 +485,21 @@ export default function CrearVehiculo() {
                     required
                   />
                 </div>
+
+                  <div>
+                  <label htmlFor="rendimiento" className="block text-center text-sm sm:text-base font-bold text-black">
+                    Rendimiento (KM/L)
+                  </label>
+                  <input
+                    type="number"
+                    name="rendimiento"
+                    placeholder="Ejemplo: 110"
+                    value={formData.rendimiento}
+                    onChange={handleInputChange}
+                    className="w-full px-5 py-3 border border-gray-300 rounded text-center text-black text-sm sm:text-base"
+                    required
+                  />
+                </div>
               </div>
             )}
 
@@ -485,6 +561,29 @@ export default function CrearVehiculo() {
                     required
                   />
                 </div>
+                 <div className="mb-4">
+              <label className="block text-sm font-semibold text-gray-700 mb-1 text-center" htmlFor="canal_id">
+                Canal
+              </label>
+              <select
+                id="canal_id"
+                name="canal_id"
+                value={formData.canal_id}
+                onChange={handleInputChange}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-center"
+                required
+              >
+                <option value="" disabled>
+                  Seleccione un canal
+                </option>
+                {canales.map((canal) => (
+                  <option key={canal.id} value={canal.id}>
+                    {canal.canal}
+                  </option>
+                ))}
+              </select>
+            </div>
+                 
               </div>
             )}
 

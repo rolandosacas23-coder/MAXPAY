@@ -22,15 +22,19 @@ export async function POST(request: Request) {
     const color = formData.get('color');
     const caballo_potencia = formData.get('caballo_potencia');
     const potencia_motor = formData.get('potencia_motor');
+    const rendimiento = formData.get('rendimiento');
     const numero_motor = formData.get('numero_motor');
     const numero_asientos = formData.get('numero_asientos');
     const numero_puertas = formData.get('numero_puertas');
     const odometro = formData.get('odometro');
+     const anio_vehiculo = formData.get('anio_vehiculo');
+          const canal_id = formData.get('canal_id');
 
     // Validación de campos obligatorios
     if (
       !modelo || typeof modelo !== 'string' ||
       !placa || typeof placa !== 'string' ||
+       !anio_vehiculo || typeof anio_vehiculo !== 'string' ||
       !marca || typeof marca !== 'string' ||
       !vin || typeof vin !== 'string' ||
       !codigo_vehiculo || typeof codigo_vehiculo !== 'string' ||
@@ -42,10 +46,13 @@ export async function POST(request: Request) {
       !color || typeof color !== 'string' ||
       !caballo_potencia || isNaN(Number(caballo_potencia)) ||
       !potencia_motor || isNaN(Number(potencia_motor)) ||
+      !rendimiento || isNaN(Number(rendimiento)) ||
       !numero_motor || typeof numero_motor !== 'string' ||
       !numero_asientos || isNaN(Number(numero_asientos)) ||
       !numero_puertas || isNaN(Number(numero_puertas))||
+      !canal_id || isNaN(Number(canal_id))||
           !odometro || isNaN(Number(odometro))
+
     ) {
       return NextResponse.json({ message: 'Todos los campos son obligatorios y deben ser válidos' }, { status: 400 });
     }
@@ -55,8 +62,8 @@ export async function POST(request: Request) {
       `INSERT INTO vehiculos (
         modelo, placa, marca, vin, cilindraje, chasis, tipo_combustible, transmision,
         capacidad_carga, color, caballo_potencia, potencia_motor, numero_motor,
-        numero_asientos, numero_puertas, odometro, codigo_vehiculo  
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)
+        numero_asientos, numero_puertas, odometro, codigo_vehiculo, anio_vehiculo, canal_id, rendimiento
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17,$18, $19, $20)
       RETURNING *`,
       [
         modelo,
@@ -76,6 +83,9 @@ export async function POST(request: Request) {
         Number(numero_puertas),
         Number(odometro),
         codigo_vehiculo,
+        anio_vehiculo,
+        Number(canal_id),
+        Number(rendimiento)
       ]
     );
     client.release();
@@ -115,9 +125,14 @@ export async function GET() {
         v.numero_asientos,
         v.numero_puertas,
         v.codigo_vehiculo,
-        v.odometro
+        v.odometro,
+        v.anio_vehiculo,
+        v.canal_id,
+        c.nombre AS canal_nombre
+
       FROM vehiculos v
       LEFT JOIN tipo_combustible tc ON v.tipo_combustible = tc.id
+      LEFT JOIN canales c ON v.canal_id = c.id
       ORDER BY v.id
       `
     );
@@ -153,12 +168,15 @@ export async function PUT(request: Request) {
     const numero_asientos = formData.get('numero_asientos');
     const numero_puertas = formData.get('numero_puertas');
     const odometro = formData.get('odometro');
+    const anio_vehiculo = formData.get('anio_vehiculo');
+      const canal_id = formData.get('canal_id');
 
     // Validación de campos obligatorios
     if (
       !id || isNaN(Number(id)) ||
       !modelo || typeof modelo !== 'string' ||
       !placa || typeof placa !== 'string' ||
+      !anio_vehiculo || typeof anio_vehiculo !== 'string' ||
       !marca || typeof marca !== 'string' ||
       !vin || typeof vin !== 'string' ||
         !codigo_vehiculo || typeof codigo_vehiculo !== 'string' ||
@@ -173,6 +191,7 @@ export async function PUT(request: Request) {
       !numero_motor || typeof numero_motor !== 'string' ||
       !numero_asientos || isNaN(Number(numero_asientos)) ||
       !numero_puertas || isNaN(Number(numero_puertas)) ||
+      !canal_id || isNaN(Number(canal_id))||
       !odometro || isNaN(Number(odometro))
     ) {
       return NextResponse.json({ message: 'Todos los campos son obligatorios y deben ser válidos' }, { status: 400 });
@@ -197,8 +216,10 @@ export async function PUT(request: Request) {
         numero_asientos = $14,
         numero_puertas = $15,
         odometro = $16,
-        codigo_vehiculo = $17
-      WHERE id = $18
+        codigo_vehiculo = $17,
+        anio_vehiculo = $18,
+       canal_id = $19
+      WHERE id = $20
       RETURNING *`,
       [
         modelo,
@@ -218,7 +239,10 @@ export async function PUT(request: Request) {
         Number(numero_puertas),
         Number(odometro),
           codigo_vehiculo,
+          anio_vehiculo,
+        Number(canal_id),
         Number(id),
+        
   
       ]
     );

@@ -31,6 +31,7 @@ export async function GET(request: NextRequest) {
         v.color,
         v.caballo_potencia,
         v.potencia_motor,
+        v.rendimiento,
         v.numero_motor,
         v.numero_asientos,
         v.numero_puertas,

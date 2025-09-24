@@ -112,8 +112,8 @@ export default function TarjetasDesactivadas() {
   };
 
   const cardsRoutes = [
-    { name: 'Tarjetas', href: '/tarjetas' },
-
+    { name: 'Tarjetas de lealtad', href: '/tarjetas' },
+     { name: 'Tarjetas de Flota', href: '/tarjetas_flota' },
     { name: 'Tipos de tarjetas', href: '/tipo_de_tarjetas' },
         { name: 'Tarjetas Desactivadas', href: '/tarjetas/desactivadas' },
   ];

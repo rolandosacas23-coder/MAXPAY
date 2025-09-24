@@ -19,6 +19,7 @@ type Vehiculo = {
   color: string;
   caballo_potencia: number;
   potencia_motor: number;
+  rendimiento: number;
   numero_motor: string;
   numero_asientos: number;
   numero_puertas: number;
@@ -97,6 +98,7 @@ export default function VehiculoView() {
         { label: 'Transmisión', value: vehiculo.transmision },
         { label: 'Caballos de Potencia', value: vehiculo.caballo_potencia },
         { label: 'Potencia del Motor', value: `${vehiculo.potencia_motor} kW` },
+        { label: 'Rendimiento', value: `${vehiculo.rendimiento} km/l` },
       ],
     },
     {

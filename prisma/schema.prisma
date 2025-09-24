@@ -4,14 +4,376 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL") // La URL de la base de datos que tendrás en tu archivo .env
+  url      = env("DATABASE_URL")
+ 
 }
 
-model Usuario {
-  id           Int      @id @default(autoincrement())
-  nombre       String
-  email        String   @unique
-  password     String
-  img          String?  // Campo opcional para la imagen
-  num_telefono String?  // Campo opcional para el número de teléfono
+model canales {
+  id            Int             @id @default(autoincrement())
+  canal         String          @db.VarChar(100)
+  codigo_canal  String          @db.VarChar(100)
+  nombre        String?         @db.VarChar(100)
+  clientes      clientes[]
+  descuentos    descuentos[]
+  subcanales    subcanales[]
+  tarjetas      tarjetas[]
+  transacciones transacciones[]
+  vehiculos     vehiculos[]
+}
+
+model canjeados {
+  id                 Int        @id @default(autoincrement())
+  cliente_id         Int        @db.SmallInt
+  establecimiento_id Int        @db.SmallInt
+  terminal_id        Int        @db.SmallInt
+  puntos_canjeados   Float?     @db.Real
+  created_at         DateTime?  @db.Date
+  numero_tarjeta     String?    @db.VarChar(8)
+  estado             Boolean?
+  clientes           clientes   @relation(fields: [cliente_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_clienes")
+  costos             costos     @relation(fields: [establecimiento_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_costos")
+  terminales         terminales @relation(fields: [terminal_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_terminales")
+  puntos             puntos[]
+}
+
+model clientes {
+  id            Int             @id @default(autoincrement())
+  nombre        String          @db.VarChar(150)
+  pais          Int
+  estado        Int
+  ciudad        String?         @db.VarChar(150)
+  email         String?         @db.VarChar(150)
+  telefono      String?         @db.VarChar(150)
+  nfi           String?         @db.VarChar(150)
+  logo          Bytes?
+  canal_id      Int?
+  subcanal_id   Int?
+  canjeados     canjeados[]
+  canales       canales?        @relation(fields: [canal_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_canales")
+  estados       estados         @relation(fields: [estado], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_estados")
+  paises        paises          @relation(fields: [pais], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_paises")
+  subcanales    subcanales?     @relation(fields: [subcanal_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_subcanales")
+  puntos        puntos[]
+  tarjetas      tarjetas[]
+  transacciones transacciones[]
+}
+
+model costos {
+  id                       Int                        @id @default(autoincrement())
+  nombre_centro_costos     String                     @db.VarChar(150)
+  pais                     Int
+  estado                   Int
+  ciudad                   String?                    @db.VarChar(150)
+  alias                    String?                    @db.VarChar(150)
+  codigo                   String?                    @db.VarChar(150)
+  empresa                  Int?
+  canjeados                canjeados[]
+  empresas                 empresas?                  @relation(fields: [empresa], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_empresas")
+  estados                  estados                    @relation(fields: [estado], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_estados")
+  paises                   paises                     @relation(fields: [pais], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_paises")
+  miembros                 miembros[]
+  precio_venta_combustible precio_venta_combustible[]
+  terminales               terminales[]
+  transacciones            transacciones[]
+  turnos                   turnos[]
+}
+
+model descuentos {
+  id                                       Int              @id @default(autoincrement())
+  create_date                              DateTime         @db.Date
+  create_uid                               Int
+  descuento                                Float            @db.Real
+  display_name                             String           @db.VarChar(255)
+  canal_id                                 Int
+  tipo_combustible_id                      Int
+  write_date                               DateTime         @db.Date
+  write_uid                                Int
+  active                                   Boolean
+  canales                                  canales          @relation(fields: [canal_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_canales")
+  tipo_combustible                         tipo_combustible @relation(fields: [tipo_combustible_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_tipo_combustible")
+  usuarios_descuentos_create_uidTousuarios usuarios         @relation("descuentos_create_uidTousuarios", fields: [create_uid], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_usuarios")
+  usuarios_descuentos_write_uidTousuarios  usuarios         @relation("descuentos_write_uidTousuarios", fields: [write_uid], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_usuarios_update")
+}
+
+model empresas {
+  id               Int          @id @default(autoincrement())
+  nombre_empresa   String       @db.VarChar(150)
+  nombre_impreso   String       @db.VarChar(150)
+  logo             Bytes
+  logo_impreso     Bytes?
+  pais             Int?
+  moneda           Int?
+  correo           String?      @db.VarChar(150)
+  telefono         String?      @db.VarChar(150)
+  nfi              String?      @db.VarChar(150)
+  prefijo_tarjetas String?      @db.VarChar(150)
+  costos           costos[]
+  monedas          monedas?     @relation(fields: [moneda], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_monedas")
+  paises           paises?      @relation(fields: [pais], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_paises")
+  miembros         miembros[]
+  terminales       terminales[]
+  turnos           turnos[]
+}
+
+model estados {
+  id       Int        @id @default(autoincrement())
+  estado   String     @db.VarChar(150)
+  clientes clientes[]
+  costos   costos[]
+}
+
+model miembros {
+  id              Int         @id @default(autoincrement())
+  nombre          String      @db.VarChar(150)
+  user            String      @db.VarChar(150)
+  email           String      @db.VarChar(150)
+  password        String?     @db.VarChar(150)
+  empresa_id      Int?
+  terminal_id     Int?
+  establecimiento Int?
+  costos          costos?     @relation(fields: [establecimiento], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_costos")
+  empresas        empresas?   @relation(fields: [empresa_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_empresas")
+  terminales      terminales? @relation(fields: [terminal_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_terminales")
+  turnos          turnos[]
+}
+
+model monedas {
+  id                       Int                        @id @default(autoincrement())
+  moneda                   String                     @db.VarChar(150)
+  empresas                 empresas[]
+  precio_venta_combustible precio_venta_combustible[]
+}
+
+model monedero_flota {
+  id                  Int      @id @default(autoincrement())
+  galones_totales     Float?
+  vehiculo_id         Int?
+  galones_consumidos  Float?
+  galones_disponibles Float?
+  odometro            Float?
+  tarjeta_id          Int?
+  periodo             Decimal? @db.Decimal
+}
+
+model paises {
+  id       Int        @id @default(autoincrement())
+  pais     String     @db.VarChar(150)
+  clientes clientes[]
+  costos   costos[]
+  empresas empresas[]
+}
+
+model permisos {
+  id         Int      @id @default(autoincrement())
+  usuario_id Int
+  ruta       String   @db.VarChar(255)
+  permitido  Boolean? @default(false)
+  usuarios   usuarios @relation(fields: [usuario_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+model precio_venta_combustible {
+  id                  Int               @id @default(autoincrement())
+  monedas_id          Int
+  fecha_inicio        DateTime          @db.Date
+  fecha_final         DateTime          @db.Date
+  notas               String            @db.VarChar(255)
+  precio_sucursal_ids Int
+  semana_year         Int
+  precio              Float?            @db.Real
+  tipo_combustible_id Int?
+  costos              costos            @relation(fields: [precio_sucursal_ids], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_costos")
+  monedas             monedas           @relation(fields: [monedas_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_monedas")
+  tipo_combustible    tipo_combustible? @relation(fields: [tipo_combustible_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_tipo_combustible")
+}
+
+model puntos {
+  id             Int            @id @default(autoincrement())
+  cliente_id     Int            @db.SmallInt
+  transaccion_id Int?           @db.SmallInt
+  debe           Float?         @db.Real
+  haber          Float?         @db.Real
+  created_at     DateTime?      @db.Date
+  canjeados_id   Int?           @db.SmallInt
+  estado         Boolean?
+  canjeados      canjeados?     @relation(fields: [canjeados_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_canjeados")
+  clientes       clientes       @relation(fields: [cliente_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_clientes")
+  transacciones  transacciones? @relation(fields: [transaccion_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_transacciones")
+}
+
+model subcanales {
+  id              Int        @id @default(autoincrement())
+  subcanal        String     @db.VarChar(100)
+  subcanal_codigo String     @db.VarChar(100)
+  canal_id        Int
+  clientes        clientes[]
+  canales         canales    @relation(fields: [canal_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_canales")
+}
+
+model tarjetas {
+  id                 Int             @id @default(autoincrement())
+  numero_tarjeta     String          @unique @db.VarChar
+  cliente_id         Int             @db.SmallInt
+  created_at         DateTime        @db.Date
+  numero_correlativo String?         @db.VarChar(255)
+  tipo_tarjeta_id    Int?
+  vehiculo_id        Int?
+  canal_id           Int?
+  subcanal_id        Int?
+  active             Boolean?
+  canales            canales?        @relation(fields: [canal_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_canal")
+  clientes           clientes        @relation(fields: [cliente_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_clientes")
+  tipos_tarjetas     tipos_tarjetas? @relation(fields: [tipo_tarjeta_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_tipos_tarjetas")
+  vehiculos          vehiculos?      @relation(fields: [vehiculo_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_vehiculo")
+}
+
+model terminales {
+  id                Int             @id @default(autoincrement())
+  empresa           Int
+  estacion_servicio Int
+  codigo_terminal   String          @db.VarChar(150)
+  nombre_terminal   String?         @db.VarChar(150)
+  codigo_activacion Decimal?        @db.Decimal(8, 0)
+  id_activacion     Decimal?        @db.Decimal(6, 0)
+  numero_serie      String?         @db.VarChar(50)
+  mac               String?         @db.VarChar(50)
+  modelo            String?         @db.VarChar(50)
+  marca             String?         @db.VarChar(50)
+  canjeados         canjeados[]
+  miembros          miembros[]
+  costos            costos          @relation(fields: [estacion_servicio], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_costos")
+  empresas          empresas        @relation(fields: [empresa], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_empresas")
+  transacciones     transacciones[]
+  turnos            turnos[]
+}
+
+model tipo_combustible {
+  id                       Int                        @id @default(autoincrement())
+  name                     String                     @db.VarChar(150)
+  code                     String?                    @db.VarChar(100)
+  descuentos               descuentos[]
+  precio_venta_combustible precio_venta_combustible[]
+  transacciones            transacciones[]
+}
+
+model tipos_tarjetas {
+  id                  Int        @id @default(autoincrement())
+  tipo_tarjeta        String     @db.VarChar(150)
+  codigo_tipo_tarjeta String     @db.VarChar(150)
+  descripcion         String     @db.VarChar(255)
+  flota               Boolean?   @default(false)
+  tarjetas            tarjetas[]
+}
+
+model transacciones {
+  id                  Int               @id @default(autoincrement())
+  cliente_id          Int               @db.SmallInt
+  establecimiento_id  Int               @db.SmallInt
+  fecha               DateTime          @db.Timestamp(6)
+  monto               Float?            @db.Real
+  terminal_id         Int?
+  numero_tarjeta      String?           @db.VarChar(8)
+  estado              Boolean?
+  unidades            Float?            @db.Real
+  descuento           Float?            @db.Real
+  canal_id            Int?
+  tipo_combustible_id Int?
+  turno_id            Int?
+  turno_estado        String?           @db.VarChar(255)
+  puntos              puntos[]
+  canales             canales?          @relation(fields: [canal_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_canales")
+  clientes            clientes          @relation(fields: [cliente_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_clientes")
+  costos              costos            @relation(fields: [establecimiento_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_costos")
+  terminales          terminales?       @relation(fields: [terminal_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_terminales")
+  tipo_combustible    tipo_combustible? @relation(fields: [tipo_combustible_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_tipo_combustible")
+}
+
+model transacciones_flota {
+  id                  Int       @id @default(autoincrement())
+  monto               Float?
+  unidades            Float?
+  odometro            Float?
+  tarjeta_id          Int?
+  monedero_id         Int?
+  canal_id            Int?
+  subcanal_id         Int?
+  created_at          DateTime? @default(now()) @db.Timestamptz(6)
+  vehiculo_id         Int?
+  numero_tarjeta      String?   @db.VarChar
+  tipo_combustible_id Int?
+  turno_id            Int?
+  establecimiento_id  Int?
+  precio              Float?
+  turno_estado        String?   @db.VarChar
+  estado              Boolean?
+  terminal_id         Int?
+}
+
+model turnos {
+  id                 Int        @id @default(autoincrement())
+  fecha_inicio       DateTime   @db.Timestamp(6)
+  fecha_final        DateTime?  @db.Timestamp(6)
+  miembro_id         Int
+  empresa_id         Int
+  establecimiento_id Int
+  terminal_id        Int
+  estado             Boolean    @default(true)
+  nombre_empleado    String?    @db.VarChar(255)
+  empresas           empresas   @relation(fields: [empresa_id], references: [id], onUpdate: NoAction, map: "fk_empresa")
+  costos             costos     @relation(fields: [establecimiento_id], references: [id], onUpdate: NoAction, map: "fk_establecimiento")
+  miembros           miembros   @relation(fields: [miembro_id], references: [id], onUpdate: NoAction, map: "fk_miembros")
+  terminales         terminales @relation(fields: [terminal_id], references: [id], onUpdate: NoAction, map: "fk_terminal")
+}
+
+model unidad_medida_producto {
+  id               Int     @id @default(autoincrement())
+  category_id      Int
+  display_name     String  @db.VarChar(255)
+  factor           Float   @db.Real
+  factor_inv       Float   @db.Real
+  is_pos_groupable Boolean
+  name             String  @db.VarChar(255)
+  rounding         Float   @db.Real
+  uom_type         String  @db.VarChar(255)
+}
+
+model usuarios {
+  id                                         Int          @id @default(autoincrement())
+  nombre                                     String?      @db.VarChar(150)
+  email                                      String?      @db.VarChar(150)
+  password                                   String?      @db.VarChar(150)
+  img                                        Bytes?
+  num_telefono                               String?      @db.VarChar(150)
+  admin                                      Boolean?     @default(false)
+  descuentos_descuentos_create_uidTousuarios descuentos[] @relation("descuentos_create_uidTousuarios")
+  descuentos_descuentos_write_uidTousuarios  descuentos[] @relation("descuentos_write_uidTousuarios")
+  permisos                                   permisos[]
+}
+
+model vehiculos {
+  id                  Int        @id @default(autoincrement())
+  modelo              String     @db.VarChar(100)
+  placa               String     @unique @db.VarChar(100)
+  marca               String     @db.VarChar(100)
+  vin                 String     @unique @db.VarChar(100)
+  codigo_vehiculo     String?    @db.VarChar(100)
+  cilindraje          Int?
+  chasis              String?    @db.VarChar(100)
+  tipo_combustible    Int?
+  transmision         String?    @db.VarChar(100)
+  capacidad_carga     Int?
+  color               String?    @db.VarChar(100)
+  caballo_potencia    Int?
+  potencia_motor      Int?
+  numero_motor        String?    @db.VarChar(100)
+  numero_asientos     Int?
+  numero_puertas      Int?
+  odometro            Float?
+  fecha_creacion      DateTime?  @default(now()) @db.Timestamp(6)
+  fecha_actualizacion DateTime?  @default(now()) @db.Timestamp(6)
+  ultimo_odometro     Float?
+  anio_vehiculo       String?    @db.VarChar(100)
+  rendimiento         Float      @default(0) 
+  canal_id            Int
+  tarjetas            tarjetas[]
+  canales             canales    @relation(fields: [canal_id], references: [id], onDelete: SetNull, map: "fk_canal")
 }

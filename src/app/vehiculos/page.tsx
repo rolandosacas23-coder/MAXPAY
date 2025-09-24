@@ -1,10 +1,16 @@
-'use client';
+"use client";
 
-import { useState, useEffect, useCallback } from 'react';
-import Navbar from '../components/Navbar';
-import { usePathname, useRouter } from 'next/navigation';
-import Link from 'next/link';
+import { useState, useEffect, useCallback } from "react";
+import Navbar from "../components/Navbar";
+import { usePathname, useRouter } from "next/navigation";
+import Link from "next/link";
+import canales from "../canales/page";
 
+type canales = {
+  id: number;
+  canal: string;
+  
+};
 type Vehiculo = {
   id: number;
   modelo: string;
@@ -23,32 +29,45 @@ type Vehiculo = {
   numero_motor: string;
   numero_asientos: number;
   numero_puertas: number;
+  anio_vehiculo: string;
+  canal_id: number;
+  canal: string;
+
 };
 
 export default function Vehiculos() {
   const [vehiculos, setVehiculos] = useState<Vehiculo[]>([]);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-  const [vehiculoToDelete, setVehiculoToDelete] = useState<Vehiculo | null>(null);
-  const [searchTerm, setSearchTerm] = useState('');
+  const [vehiculoToDelete, setVehiculoToDelete] = useState<Vehiculo | null>(
+    null
+  );
+  const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
   const pathname = usePathname();
   const router = useRouter();
-
+const [canales, setCanales] = useState<canales[]>([]);
+   const [error, setError] = useState<string | null>(null);
   const fetchVehiculos = useCallback(async () => {
     try {
-      const response = await fetch(`/api/vehiculos?page=${currentPage}&limit=${itemsPerPage}`);
+      const response = await fetch(
+        `/api/vehiculos?page=${currentPage}&limit=${itemsPerPage}`
+      );
       if (response.ok) {
         const data = await response.json();
         setVehiculos(data);
       } else {
-        console.error('Error fetching vehicles:', response.status, await response.text());
+        console.error(
+          "Error fetching vehicles:",
+          response.status,
+          await response.text()
+        );
         setVehiculos([]);
       }
     } catch (error) {
-      console.error('Error in fetchVehiculos:', error);
+      console.error("Error in fetchVehiculos:", error);
       setVehiculos([]);
-      alert('Error al cargar los vehículos');
+      alert("Error al cargar los vehículos");
     }
   }, [currentPage, itemsPerPage]);
 
@@ -56,49 +75,78 @@ export default function Vehiculos() {
     fetchVehiculos();
   }, [fetchVehiculos]);
 
+      const fetchCanales = useCallback(async () => {
+    try {
+      const response = await fetch('/api/canales');
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || `Error HTTP: ${response.status}`);
+      }
+      const data = await response.json();
+      setCanales(Array.isArray(data) ? data : []);
+    } catch (err: unknown) {
+      const errorMessage = err instanceof Error ? err.message : String(err);
+      console.error('Error fetching canales:', err);
+      setError(`Error al cargar los canales: ${errorMessage}`);
+    }
+  }, []);
+
   const handleDelete = async () => {
     if (vehiculoToDelete) {
       try {
         const response = await fetch(`/api/vehiculos/${vehiculoToDelete.id}`, {
-          method: 'DELETE',
+          method: "DELETE",
         });
 
         if (response.ok) {
-          alert('Vehículo eliminado exitosamente');
-          setVehiculos((prev) => prev.filter((vehiculo) => vehiculo.id !== vehiculoToDelete.id));
+          alert("Vehículo eliminado exitosamente");
+          setVehiculos((prev) =>
+            prev.filter((vehiculo) => vehiculo.id !== vehiculoToDelete.id)
+          );
           setIsDeleteModalOpen(false);
           fetchVehiculos();
         } else {
-          alert('Error al eliminar el vehículo');
+          alert("Error al eliminar el vehículo");
         }
       } catch (error) {
-        console.error('Error al eliminar vehículo:', error);
-        alert('Error al eliminar el vehículo');
+        console.error("Error al eliminar vehículo:", error);
+        alert("Error al eliminar el vehículo");
       }
     }
   };
 
   const documentacionFields = [
-    'modelo',
-    'placa',
-    'marca',
-    'vin',
-    'cilindraje',
-    'chasis',
-    'tipo_combustible_nombre',
+    "modelo",
+    "placa",
+    "anio_vehiculo",
+    "marca",
+    "vin",
+    "cilindraje",
+    "chasis",
+    "tipo_combustible_nombre",
   ];
+ useEffect(() => {
+      Promise.all([  fetchCanales()]).catch((err: unknown) => {
+        const errorMessage = err instanceof Error ? err.message : String(err);
+        console.error('Error in initial fetch:', err);
+        setError(`Error al cargar los datos iniciales: ${errorMessage}`);
+      });
+    }, [ fetchCanales]);
 
   const filteredVehiculos = vehiculos.filter((vehiculo) =>
     documentacionFields
       .map((field) => String(vehiculo[field as keyof Vehiculo]))
-      .join(' ')
+      .join(" ")
       .toLowerCase()
       .includes(searchTerm.toLowerCase())
   );
 
   const indexOfLastItem = currentPage * itemsPerPage;
   const indexOfFirstItem = indexOfLastItem - itemsPerPage;
-  const currentVehiculos = filteredVehiculos.slice(indexOfFirstItem, indexOfLastItem);
+  const currentVehiculos = filteredVehiculos.slice(
+    indexOfFirstItem,
+    indexOfLastItem
+  );
   const totalPages = Math.ceil(filteredVehiculos.length / itemsPerPage);
 
   const handleNextPage = () => {
@@ -114,8 +162,8 @@ export default function Vehiculos() {
   };
 
   const regionRoutes = [
-    { name: 'Vehículos', href: '/vehiculos' },
-    { name: 'Conductores', href: '/conductores' },
+    { name: "Vehículos", href: "/vehiculos" },
+    { name: "Conductores", href: "/conductores" },
   ];
 
   return (
@@ -140,7 +188,9 @@ export default function Vehiculos() {
                     <Link key={reporte.name} href={reporte.href}>
                       <button
                         className={`px-4 py-2 text-sm font-medium rounded-lg transition-all duration-300 ${
-                          isActive ? 'bg-blue-600 text-white' : 'text-gray-700 bg-gray-200 hover:bg-blue-600 hover:text-white'
+                          isActive
+                            ? "bg-blue-600 text-white"
+                            : "text-gray-700 bg-gray-200 hover:bg-blue-600 hover:text-white"
                         }`}
                       >
                         {reporte.name}
@@ -151,11 +201,11 @@ export default function Vehiculos() {
               </nav>
             </div>
 
-            <div className="flex justify-end mb-4">
+            <div className="flex justify mb-6 mt-4">
               <button
                 type="button"
-                onClick={() => router.push('/vehiculos/crear')}
-                className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-all duration-300"
+                onClick={() => router.push("/vehiculos/crear")}
+                className="bg-blue-600 text-white px-4 py-3 rounded-lg hover:bg-blue-700 transition-all duration-300"
               >
                 Agregar Vehículo
               </button>
@@ -177,46 +227,88 @@ export default function Vehiculos() {
             <table className="w-full bg-gray-100 table-auto rounded-lg shadow-md">
               <thead>
                 <tr className="bg-gray-200">
-                  <th className="px-3 py-2 text-left text-gray-700 font-semibold">#</th>
-                  <th className="px-3 py-2 text-left text-gray-700 font-semibold">Modelo</th>
-                  <th className="px-3 py-2 text-left text-gray-700 font-semibold">Placa</th>
-                  <th className="px-3 py-2 text-left text-gray-700 font-semibold">Marca</th>
-                  <th className="px-3 py-2 text-left text-gray-700 font-semibold">VIN</th>
-                  <th className="px-3 py-2 text-left text-gray-700 font-semibold">Cilindraje</th>
-                  <th className="px-3 py-2 text-left text-gray-700 font-semibold">Chasis</th>
-                  <th className="px-3 py-2 text-left text-gray-700 font-semibold">Tipo de Combustible</th>
-                  <th className="px-3 py-2 text-left text-gray-700 font-semibold">Acciones</th>
+                  <th className="px-3 py-2 text-left text-gray-700 font-semibold">
+                    #
+                  </th>
+                  <th className="px-3 py-2 text-left text-gray-700 font-semibold">
+                    Modelo
+                  </th>
+                  <th className="px-3 py-2 text-left text-gray-700 font-semibold">
+                    Placa
+                  </th>
+                  <th className="px-3 py-2 text-left text-gray-700 font-semibold">
+                    Marca
+                  </th>
+                  <th className="px-3 py-2 text-left text-gray-700 font-semibold">
+                    VIN
+                  </th>
+                  <th className="px-3 py-2 text-left text-gray-700 font-semibold">
+                    Cilindraje
+                  </th>
+                  <th className="px-3 py-2 text-left text-gray-700 font-semibold">
+                    Chasis
+                  </th> <th className="px-3 py-2 text-left text-gray-700 font-semibold">
+                    Año del Vehiculo
+                  </th>
+                  <th className="px-3 py-2 text-left text-gray-700 font-semibold">
+                    Tipo de Combustible
+                  </th>
+                 
+                  <th className="px-3 py-2 text-left text-gray-700 font-semibold">
+                    Canal
+                  </th>
+                  <th className="px-3 py-2 text-left text-gray-700 font-semibold">
+                    Acciones
+                  </th>
                 </tr>
               </thead>
               <tbody>
                 {currentVehiculos.length === 0 ? (
                   <tr>
-                    <td colSpan={9} className="px-3 py-2 text-center text-gray-500">
+                    <td
+                      colSpan={9}
+                      className="px-3 py-2 text-center text-gray-500"
+                    >
                       No hay vehículos disponibles
                     </td>
                   </tr>
                 ) : (
                   currentVehiculos.map((vehiculo, index) => (
-                    <tr key={vehiculo.id} className="hover:bg-gray-50 transition-all duration-200">
-                      <td className="px-3 py-2">{indexOfFirstItem + index + 1}</td>
+                    <tr
+                      key={vehiculo.id}
+                      className="hover:bg-gray-50 transition-all duration-200"
+                    >
+                      <td className="px-3 py-2">
+                        {indexOfFirstItem + index + 1}
+                      </td>
                       <td className="px-3 py-2">{vehiculo.modelo}</td>
                       <td className="px-3 py-2">{vehiculo.placa}</td>
                       <td className="px-3 py-2">{vehiculo.marca}</td>
                       <td className="px-3 py-2">{vehiculo.vin}</td>
                       <td className="px-3 py-2">{vehiculo.cilindraje}</td>
                       <td className="px-3 py-2">{vehiculo.chasis}</td>
-                      <td className="px-3 py-2">{vehiculo.tipo_combustible_nombre || '-'}</td>
+                      <td className="px-3 py-2"> {vehiculo.anio_vehiculo || "-"}</td>
+                      <td className="px-3 py-2">
+                        {vehiculo.tipo_combustible_nombre || "-"}
+                      </td>{" "}
+                      <td className="px-3 py-2">
+                        {vehiculo.canal_id|| "-"}
+                      </td>
                       <td className="px-3 py-2 flex space-x-2">
                         <button
                           type="button"
-                          onClick={() => router.push(`/vehiculos/ver/${vehiculo.id}`)}
+                          onClick={() =>
+                            router.push(`/vehiculos/ver/${vehiculo.id}`)
+                          }
                           className="bg-green-500 text-white px-2 py-1 rounded-lg hover:bg-green-600 transition-all duration-300"
                         >
                           Ver
                         </button>
                         <button
                           type="button"
-                          onClick={() => router.push(`/vehiculos/editar/${vehiculo.id}`)}
+                          onClick={() =>
+                            router.push(`/vehiculos/editar/${vehiculo.id}`)
+                          }
                           className="bg-yellow-500 text-white px-2 py-1 rounded-lg hover:bg-yellow-600 transition-all duration-300"
                         >
                           Editar
@@ -244,7 +336,9 @@ export default function Vehiculos() {
                 onClick={handlePrevPage}
                 disabled={currentPage === 1}
                 className={`px-3 py-2 rounded-lg transition-all duration-300 ${
-                  currentPage === 1 ? 'bg-gray-300 cursor-not-allowed' : 'bg-blue-600 text-white hover:bg-blue-700'
+                  currentPage === 1
+                    ? "bg-gray-300 cursor-not-allowed"
+                    : "bg-blue-600 text-white hover:bg-blue-700"
                 }`}
               >
                 Anterior
@@ -257,7 +351,9 @@ export default function Vehiculos() {
                 onClick={handleNextPage}
                 disabled={currentPage === totalPages}
                 className={`px-3 py-2 rounded-lg transition-all duration-300 ${
-                  currentPage === totalPages ? 'bg-gray-300 cursor-not-allowed' : 'bg-blue-600 text-white hover:bg-blue-700'
+                  currentPage === totalPages
+                    ? "bg-gray-300 cursor-not-allowed"
+                    : "bg-blue-600 text-white hover:bg-blue-700"
                 }`}
               >
                 Siguiente
@@ -282,7 +378,8 @@ export default function Vehiculos() {
                     Confirmar Eliminación
                   </h2>
                   <p className="text-center text-gray-700 mb-3">
-                    ¿Estás seguro de que deseas eliminar el vehículo {vehiculoToDelete.marca} {vehiculoToDelete.modelo} (
+                    ¿Estás seguro de que deseas eliminar el vehículo{" "}
+                    {vehiculoToDelete.marca} {vehiculoToDelete.modelo} (
                     {vehiculoToDelete.placa})?
                   </p>
                   <div className="flex justify-between">

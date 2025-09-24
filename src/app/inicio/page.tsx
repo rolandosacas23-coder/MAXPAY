@@ -58,9 +58,9 @@ export default function Home() {
         fetch('/api/canales'),
         fetch('/api/subcanales'),
         fetch('/api/terminales'),
-        fetch('/api/miembros'),
-        fetch('/api/tarjetas'),
-        fetch('/api/transacciones'),
+       fetch('/api/miembros'),
+    fetch('/api/tarjetas'),
+       fetch('/api/transacciones'),
         fetch('/api/canjeados'),
         fetch('/api/vehiculos'),
       ]);
@@ -131,7 +131,7 @@ export default function Home() {
       icon: <FaMoneyBillWave className="text-4xl text-green-600" />,
     },
     {
-      title: 'Vehículos',
+      title: 'Vehículo',
       text: 'Total de vehículos registrados en el sistema',
       value: dashboardData.vehiculos,
       icon: <FaCar className="text-4xl text-yellow-600" />,
@@ -150,13 +150,13 @@ export default function Home() {
             bg-blue-600 bg-clip-text text-transparent
             animate-fadeIn drop-shadow-md text-center"
           >
-            Max Platform
+            Max Platform 
           </h1>
           <p
             className="text-center text-gray-700 text-lg md:text-xl leading-relaxed max-w-3xl
             bg-white/80 p-4 rounded-xl shadow-sm hover:shadow-md transition-all duration-300 mx-auto mb-8"
           >
-            Indicadores clave de tu plataforma de fidelidad.
+            Indicadores clave de tu plataforma de fidelidad. 
           </p>
 
           {loading && (
@@ -172,6 +172,7 @@ export default function Home() {
               {errorMessages.map((error, index) => (
                 <p key={index} className="text-red-500 mb-2 bg-red-100/50 p-2 rounded-md inline-block">
                   {error}
+                  
                 </p>
               ))}
               <button
